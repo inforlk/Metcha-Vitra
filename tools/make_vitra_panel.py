@@ -151,7 +151,7 @@ def P(name):
 # ------------------------------------------------------------------ panel
 def build_panel():
     out.append(f'<rect width="{W}" height="{H}" fill="{BG}"/>')
-    text("VITRA", W / 2, 8.2, 7.6, track=0.7, weight=1.3)
+    text("VITRA", W / 2, 7.6, 6.0, track=1.0, weight=1.4)
 
     # conexiones
     line([(9.1, 14.9), (9.1, 22.0), (23.0, 22.0), (23.0, 14.9)])

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="81.28mm" height="128.5mm" viewBox="0 0 81.28 128.5">
 <rect width="81.28" height="128.5" fill="#10141c"/>
-<path fill="none" stroke="#f4f1ea" stroke-width="0.534" stroke-linecap="square" stroke-linejoin="miter" d="M33.510,2.728 L34.495,8.200 L35.480,2.728 M37.173,2.728 L37.173,8.200 M38.867,2.728 L40.837,2.728 M39.852,2.728 L39.852,8.200 M42.413,8.200 L42.413,2.728 L43.910,2.728 L44.225,3.275 L44.225,4.917 L43.910,5.464 L42.413,5.464 M43.122,5.464 L44.225,8.200 M45.800,8.200 L46.785,2.728 L47.770,8.200 M46.194,6.121 L47.376,6.121"/>
+<path fill="none" stroke="#f4f1ea" stroke-width="0.454" stroke-linecap="square" stroke-linejoin="miter" d="M34.116,3.280 L34.894,7.600 L35.671,3.280 M37.456,3.280 L37.456,7.600 M39.240,3.280 L40.796,3.280 M40.018,3.280 L40.018,7.600 M42.487,7.600 L42.487,3.280 L43.669,3.280 L43.918,3.712 L43.918,5.008 L43.669,5.440 L42.487,5.440 M43.047,5.440 L43.918,7.600 M45.609,7.600 L46.386,3.280 L47.164,7.600 M45.920,5.958 L46.853,5.958"/>
 <path d="M9.10,14.90 L9.10,22.00 L23.00,22.00 L23.00,14.90" fill="none" stroke="#f4f1ea" stroke-width="0.45" stroke-linejoin="miter"/>
 <path d="M10.40,22.00 L10.40,27.50" fill="none" stroke="#f4f1ea" stroke-width="0.45" stroke-linejoin="miter"/>
 <path d="M46.50,19.00 L52.00,19.00 L52.00,25.00 L59.00,25.00 L59.00,27.20 L70.00,27.20" fill="none" stroke="#f4f1ea" stroke-width="0.45" stroke-linejoin="miter"/>
