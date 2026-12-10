@@ -227,8 +227,8 @@ struct MetchaVitra : Module {
 
 		// --- mezcla de potencia constante
 		float dryG = std::cos(mix * PI * 0.5f), wetG = std::sin(mix * PI * 0.5f);
-		float outL = 5.f * (x[0] * dryG + wet[0] * wetG * 1.6f);
-		float outR = 5.f * (x[1] * dryG + wet[1] * wetG * 1.6f);
+		float outL = 5.f * (x[0] * dryG + wet[0] * wetG * WET_GAIN);
+		float outR = 5.f * (x[1] * dryG + wet[1] * wetG * WET_GAIN);
 		outL = 10.f * std::tanh(outL / 10.f);
 		outR = 10.f * std::tanh(outR / 10.f);
 		if (!outputs[OUT_R_OUTPUT].isConnected())

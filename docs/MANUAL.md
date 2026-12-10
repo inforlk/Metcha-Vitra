@@ -128,8 +128,9 @@ How long the **sound circulates** inside the network.
 
 Combines **early reflections and filtering**. It softens or sharpens the result:
 
-- **At zero**: the input goes straight into the network and repeats are crisp,
-  with all their highs.
+- **Below 11:00**: **sharpens**. Near zero the input goes straight into the network,
+  and the output gets a high-frequency lift (stronger further left), so attacks
+  and repeats sound defined.
 - **Turning up**: allpass diffusers smear the attacks, another diffuser inside
   the feedback makes each repeat softer than the last, and the output darkens
   a little (from 18 kHz to 3 kHz at maximum).
@@ -142,7 +143,10 @@ pass: the sound changes timbre **over time**.
 - **At 1:00**: neutral.
 - **Left of 1:00**: darkens. Each pass loses highs (low-pass from 16 kHz down to 450 Hz).
 - **Right of 1:00**: brightens. Each pass loses lows (high-pass from 15 Hz up to
-  450 Hz) and gains some sparkle above 2.5 kHz.
+  825 Hz), so the tail is left with the highs.
+
+COLOR never boosts anything inside the feedback, so with DECAY below the
+super-infinite zone the tail always fades out.
 
 ### 5.6 COUPLE
 
@@ -244,8 +248,8 @@ ADSR envelope) → Metcha Vitra → Audio, in stereo. Open it with
 | Paths dropping out | 4th between 55 % and 70 % PLEXUS, 3rd between 70 % and 85 %, 2nd between 85 % and 100 % |
 | Path mixing | Full Householder at PLEXUS 0, none from 71 % up |
 | DECAY | RT60 from 0.15 s to 22 s (reverb), feedback up to 0.985 (echo), super-infinite above 95 % |
-| COLOR | Neutral at 58.3 % (1:00). Low-pass from 16 kHz to 450 Hz, or high-pass from 15 Hz to 450 Hz with a boost above 2.5 kHz |
-| DIFFUSE | 4 input allpasses (1.4–4.7 ms), 1 allpass per path, output low-pass from 18 kHz to 3 kHz |
+| COLOR | Neutral at 58.3 % (1:00). Low-pass from 16 kHz to 450 Hz, or high-pass from 15 Hz to 825 Hz. No boosts inside the feedback |
+| DIFFUSE | 4 input allpasses (1.4–4.7 ms), 1 allpass per path, output low-pass from 18 kHz to 3 kHz, output high lift (up to +4 dB above 3 kHz) below 40 % |
 | COUPLE | Rotation between the L and R paths from 0° to 45° |
 | LEVEL | Gain = (knob / 0.75)², unity at 75 %, max ×1.78 (+5 dB), soft clipping |
 | Outputs | ±10 V with soft limiting |
@@ -254,7 +258,9 @@ ADSR envelope) → Metcha Vitra → Audio, in stereo. Open it with
 
 Every line has a soft saturator, so no combination of settings can make the
 network blow up: the `make test` suite checks this over 216 extreme
-combinations.
+combinations, and also checks that the tail never grows with DECAY below
+95 %. `make demo` renders WAV examples of each zone (reverb, echo, skew,
+super-infinite).
 
 ## 12. Troubleshooting
 

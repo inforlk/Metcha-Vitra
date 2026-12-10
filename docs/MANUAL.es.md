@@ -129,8 +129,9 @@ Cuánto tiempo **circula el sonido** dentro de la red.
 
 Combina **primeras reflexiones y filtrado**. Suaviza o afila el resultado:
 
-- **A cero**: la entrada va directa a la red y las repeticiones son nítidas,
-  con todos los agudos.
+- **Por debajo de las 11:00**: **afila**. Cerca de cero la entrada va directa a la red, y la
+  salida tiene un realce de agudos (más fuerte cuanto más a la izquierda), para
+  que los ataques y las repeticiones suenen definidos.
 - **Subiendo**: unos difusores (allpass) emborronan los ataques, otro difusor
   dentro de la realimentación hace que cada repetición sea más suave que la
   anterior, y la salida se oscurece un poco (de 18 kHz a 3 kHz al máximo).
@@ -144,7 +145,10 @@ acumula con cada vuelta: el sonido cambia de timbre **con el tiempo**.
 - **A la izquierda de la 1:00**: oscurece. Cada vuelta pierde agudos (paso bajo
   de 16 kHz hasta 450 Hz).
 - **A la derecha de la 1:00**: aclara. Cada vuelta pierde graves (paso alto de
-  15 Hz hasta 450 Hz) y gana algo de brillo por encima de 2,5 kHz.
+  15 Hz hasta 825 Hz), así que la cola se va quedando con los agudos.
+
+COLOR nunca realza frecuencias dentro de la realimentación, así que con DECAY
+por debajo de la zona super-infinita la cola siempre se acaba apagando.
 
 ### 5.6 COUPLE
 
@@ -247,8 +251,8 @@ corta de ADSR) → Metcha Vitra → Audio, en estéreo. Ábrelo con
 | Rutas que desaparecen | 4.ª entre el 55 % y el 70 % de PLEXUS, 3.ª entre el 70 % y el 85 %, 2.ª entre el 85 % y el 100 % |
 | Mezcla entre rutas | Householder completo con PLEXUS a 0, ninguna a partir del 71 % |
 | DECAY | RT60 de 0,15 s a 22 s (reverb), realimentación hasta 0,985 (eco), super-infinito por encima del 95 % |
-| COLOR | Neutro al 58,3 % (la 1:00). Paso bajo de 16 kHz a 450 Hz, o paso alto de 15 Hz a 450 Hz con realce por encima de 2,5 kHz |
-| DIFFUSE | 4 allpass de entrada (1,4–4,7 ms), 1 allpass por ruta, paso bajo de salida de 18 kHz a 3 kHz |
+| COLOR | Neutro al 58,3 % (la 1:00). Paso bajo de 16 kHz a 450 Hz, o paso alto de 15 Hz a 825 Hz. Sin realces dentro de la realimentación |
+| DIFFUSE | 4 allpass de entrada (1,4–4,7 ms), 1 allpass por ruta, paso bajo de salida de 18 kHz a 3 kHz, realce de agudos de salida (hasta +4 dB por encima de 3 kHz) por debajo del 40 % |
 | COUPLE | Rotación entre las rutas L y R de 0° a 45° |
 | LEVEL | Ganancia = (knob / 0,75)², unidad al 75 %, máximo ×1,78 (+5 dB), saturación suave |
 | Salidas | ±10 V con limitación suave |
@@ -257,7 +261,9 @@ corta de ADSR) → Metcha Vitra → Audio, en estéreo. Ábrelo con
 
 La red tiene un saturador suave en cada línea, así que ninguna combinación
 de controles puede hacer que se dispare: las pruebas de `make test` lo
-comprueban con 216 combinaciones extremas.
+comprueban con 216 combinaciones extremas, y comprueban también que la cola
+nunca crece con DECAY por debajo del 95 %. `make demo` genera ejemplos de
+audio en WAV de cada zona (reverb, eco, skew, super-infinito).
 
 ## 12. Solución de problemas
 

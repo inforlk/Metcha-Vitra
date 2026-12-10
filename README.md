@@ -29,8 +29,8 @@ Name, panel and code are original.
 | PLEXUS (+ attenuverter, CV) | Number of feedback paths and how entangled they are. Low: many entangled paths, a dense reverb. High: fewer independent paths, multi-tap echo, and a single clean echo at maximum. |
 | SIZE (+ attenuverter, CV) | Time between the paths, 3 ms to 1 s. Room size with low PLEXUS, echo time with high PLEXUS. Continuous: moving it bends the pitch like tape. |
 | DECAY (+ attenuverter, CV) | How long the sound circulates. Over the last 5 % it becomes **super-infinite**: the network sustains and grows into its soft saturator. |
-| DIFFUSE (+ CV) | Early reflections and filtering: from sharp, clean taps to soft, smeared ones. |
-| COLOR (+ attenuverter, CV) | Filter network inside the feedback. Left of 1:00 it darkens over time, right of 1:00 it brightens. Neutral at 1:00. |
+| DIFFUSE (+ CV) | Early reflections and filtering: from sharp (high lift, clean taps) to soft, smeared ones. |
+| COLOR (+ attenuverter, CV) | Filter network inside the feedback. Left of 1:00 it darkens over time (highs fade first), right of 1:00 it brightens (lows fade first). Neutral at 1:00. |
 | COUPLE (+ CV) | Stereo image: fully left is dual mono (L and R isolated); turning right interlaces the two sides. |
 
 **Skew, send and CV out**
@@ -61,7 +61,8 @@ Name, panel and code are original.
    make dist       # create dist/MetchaVitra-<version>-<os>-<cpu>.vcvplugin
    make install    # copy it to your Rack plugins folder
    ```
-3. DSP tests without opening Rack: `make test` (echo timing, reverb density, decay, super-infinite stability, color, couple, and 216 parameter combinations).
+3. DSP tests without opening Rack: `make test` (echo timing, reverb density, decay, super-infinite stability, no tail growth below max decay, color, couple, and 216 parameter combinations).
+4. Audio examples without Rack: `make demo` writes WAV files of each zone to `demos/`.
 
 Every push to GitHub builds all platforms with GitHub Actions (`.github/workflows/build-plugin.yml`); the `.vcvplugin` files are attached to each run as artifacts, and every push to `main` publishes or updates the release `v<plugin.json version>`.
 
@@ -76,6 +77,7 @@ Every push to GitHub builds all platforms with GitHub Actions (`.github/workflow
 | `res/components/*.svg` | White knobs and the SKEW pad. |
 | `tools/make_vitra_panel.py` | Generates the panel, the components and `VitraLayout.hpp` from a single table: `python3 tools/make_vitra_panel.py` (`--preview file.svg` also draws knobs and jacks). |
 | `tests/test_vitra.cpp` | DSP tests. |
+| `tests/render_demo.cpp` | Renders WAV examples (`make demo`). |
 
 ## Patch ideas
 

@@ -14,3 +14,10 @@ test: tests/test_vitra.cpp src/VitraDSP.hpp
 	$(CXX) -std=c++11 -O2 tests/test_vitra.cpp -o tests/test_vitra -lm
 	./tests/test_vitra
 .PHONY: test
+
+# Ejemplos de audio (WAV) para escuchar cada zona sin Rack: make demo
+demo: tests/render_demo.cpp src/VitraDSP.hpp
+	$(CXX) -std=c++11 -O2 tests/render_demo.cpp -o tests/render_demo -lm
+	mkdir -p demos
+	./tests/render_demo demos
+.PHONY: demo

@@ -134,6 +134,20 @@ int main() {
 		CHECK(dark < mid && mid < br, "oscuro < neutro < brillante (%.3f / %.3f / %.3f)", dark, mid, br);
 		CHECK(rb.finite && rb.peak < 2.5f, "brillante sigue acotado (%.2f)", rb.peak);
 	}
+	printf("Sin crecimiento por debajo del máximo de DECAY\n");
+	{
+		bool ok = true; float worstRatio = 0.f;
+		for (float co : {0.f, COLOR_NEUTRAL, 1.f}) for (float pl : {0.f, 0.5f, 1.f}) for (float df : {0.f, 1.f}) {
+			Params P = base(); P.decay = 0.94f; P.diffuse = df;
+			for (int c = 0; c < 2; c++) { P.ch[c].color = co; P.ch[c].plexus = pl; P.ch[c].size = 0.4f; }
+			Result r = impulse(P, 6.f);
+			float early = rms(r.l, 0.2f, 1.f), late = rms(r.l, 5.f, 6.f);
+			float ratio = late / std::max(early, 1e-12f);
+			worstRatio = std::max(worstRatio, ratio);
+			if (!(ratio < 1.f)) ok = false;
+		}
+		CHECK(ok, "la cola nunca crece con DECAY < 95%% (peor tarde/temprano %.2f)", worstRatio);
+	}
 	printf("Barrido de todos los parámetros (estabilidad)\n");
 	{
 		bool ok = true; float worst = 0;

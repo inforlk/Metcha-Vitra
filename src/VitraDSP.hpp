@@ -7,7 +7,7 @@
 //            repetición con PLEXUS alto. Continuo (los cambios desplazan el tono).
 //  - DECAY   realimentación; al máximo es "super-infinito" (la red se
 //            mantiene sola y crece hasta el saturador interno).
-//  - DIFFUSE filtro + primeras reflexiones: de nítido a suave.
+//  - DIFFUSE filtro + primeras reflexiones: de afilado (realce de agudos) a suave.
 //  - COLOR   red de filtros en la realimentación: a la izquierda de la 1:00
 //            oscurece con el tiempo, a la derecha aclara.
 //  - COUPLE  de dual mono (L y R aislados) a L/R totalmente entrelazados.
@@ -25,6 +25,7 @@ static const float PI = 3.14159265358979f;
 static const float COLOR_NEUTRAL = 0.583f;   // la 1:00 en un knob de 300°
 static const float VSIZE_MIN = 0.003f, VSIZE_MAX = 1.0f;  // segundos
 static const float MAX_DELAY = 5.0f;    // segundos por línea (incluye ratio x4)
+static const float WET_GAIN = 1.3f;      // nivel de la red en la mezcla
 
 inline float clamp01(float x) { return std::min(std::max(x, 0.f), 1.f); }
 inline float smoothstep(float x) { x = clamp01(x); return x * x * (3.f - 2.f * x); }
@@ -109,8 +110,8 @@ struct Plexus {
 	DelayLine line[2][NL];
 	Allpass loopAp[2][NL];
 	Allpass inAp[2][4];
-	OnePole lpState[2][NL], hpState[2][NL], hfState[2][NL];
-	OnePole outSoft[2];
+	OnePole lpState[2][NL], hpState[2][NL];
+	OnePole outSoft[2], outSharp[2];
 	float sizeSm[2] = {0.1f, 0.1f};   // segundos, suavizado
 	float plexSm[2] = {0.3f, 0.3f};
 	float colorSm[2] = {COLOR_NEUTRAL, COLOR_NEUTRAL};
@@ -143,10 +144,10 @@ struct Plexus {
 			for (int i = 0; i < NL; i++) {
 				line[c][i].clear();
 				loopAp[c][i].clear();
-				lpState[c][i] = hpState[c][i] = hfState[c][i] = OnePole();
+				lpState[c][i] = hpState[c][i] = OnePole();
 			}
 			for (int i = 0; i < 4; i++) inAp[c][i].clear();
-			outSoft[c] = OnePole();
+			outSoft[c] = outSharp[c] = OnePole();
 		}
 	}
 
@@ -191,17 +192,17 @@ struct Plexus {
 
 			// --- color: oscurece (LP) o aclara (HP + realce de agudos)
 			const float col = colorSm[c];
-			float lpA = 1.f, hpA = onePoleCoef(15.f, sr), hfBoost = 0.f;
+			float lpA = 1.f, hpA = onePoleCoef(15.f, sr);
 			if (col < COLOR_NEUTRAL) {
 				float t = (COLOR_NEUTRAL - col) / COLOR_NEUTRAL;
 				lpA = onePoleCoef(16000.f * std::pow(450.f / 16000.f, t), sr);
 			} else {
 				float t = (col - COLOR_NEUTRAL) / (1.f - COLOR_NEUTRAL);
 				lpA = onePoleCoef(16000.f, sr);
-				hpA = onePoleCoef(15.f * std::pow(30.f, t), sr);
-				hfBoost = 0.45f * t;
+				// aclarar = los graves se apagan antes que los agudos (sin realzar nada,
+				// para que la red nunca gane energía con DECAY por debajo del máximo)
+				hpA = onePoleCoef(15.f * std::pow(55.f, t), sr);    // 15 Hz .. 825 Hz
 			}
-			const float hfA = onePoleCoef(2500.f, sr);
 
 			// --- decay: RT60 en zona reverb, ganancia por repetición en zona eco
 			float gEcho, rt;
@@ -229,7 +230,6 @@ struct Plexus {
 				v = lpState[c][i].lp(v, lpA);
 				float lowPart = hpState[c][i].lp(v, hpA);
 				v -= lowPart;
-				if (hfBoost > 0.f) v += hfBoost * (v - hfState[c][i].lp(v, hfA));
 				y[c][i] = v;
 
 				float gRev = superInf ? 1.f : std::pow(10.f, -3.f * len[c][i] / (rt * sr));
@@ -272,7 +272,11 @@ struct Plexus {
 			o *= inj;
 			// diffuse también suaviza la salida (de 18 kHz a 3 kHz)
 			float soften = onePoleCoef(18000.f * std::pow(3000.f / 18000.f, diff), sr);
-			out[c] = outSoft[c].lp(o, soften);
+			o = outSoft[c].lp(o, soften);
+			// con DIFFUSE bajo, "afila": realce de agudos fuera de la realimentación
+			float sharp = clamp01((0.4f - diff) / 0.4f);
+			float low = outSharp[c].lp(o, onePoleCoef(3000.f, sr));
+			out[c] = o + 0.6f * sharp * (o - low);
 		}
 	}
 };

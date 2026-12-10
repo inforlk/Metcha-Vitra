@@ -5,3 +5,5 @@ dep/
 *.dll
 *.dylib
 tests/test_vitra
+tests/render_demo
+demos/
