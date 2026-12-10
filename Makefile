@@ -21,3 +21,9 @@ demo: tests/render_demo.cpp src/VitraDSP.hpp
 	mkdir -p demos
 	./tests/render_demo demos
 .PHONY: demo
+
+# Medida de CPU del DSP (flags de Rack): make bench
+bench: tests/bench_vitra.cpp src/VitraDSP.hpp
+	$(CXX) -std=c++11 -O3 -march=nehalem -funsafe-math-optimizations -DVITRA_HDR='"../src/VitraDSP.hpp"' tests/bench_vitra.cpp -o tests/bench_vitra -lm
+	./tests/bench_vitra
+.PHONY: bench

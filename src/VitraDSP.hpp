@@ -26,6 +26,7 @@ static const float COLOR_NEUTRAL = 0.583f;   // la 1:00 en un knob de 300°
 static const float VSIZE_MIN = 0.003f, VSIZE_MAX = 1.0f;  // segundos
 static const float MAX_DELAY = 5.0f;    // segundos por línea (incluye ratio x4)
 static const float WET_GAIN = 1.3f;      // nivel de la red en la mezcla
+static const int CTL_BLOCK = 16;         // muestras entre recálculos de coeficientes
 
 inline float clamp01(float x) { return std::min(std::max(x, 0.f), 1.f); }
 inline float smoothstep(float x) { x = clamp01(x); return x * x * (3.f - 2.f * x); }
@@ -115,7 +116,17 @@ struct Plexus {
 	float sizeSm[2] = {0.1f, 0.1f};   // segundos, suavizado
 	float plexSm[2] = {0.3f, 0.3f};
 	float colorSm[2] = {COLOR_NEUTRAL, COLOR_NEUTRAL};
-	float lfoPhase = 0.f;
+	// LFO en cuadratura (seno para L, coseno para R) que gira muestra a muestra
+	float lfoS = 0.f, lfoC = 1.f, lfoRotC = 1.f, lfoRotS = 0.f;
+
+	// Coeficientes de control: se recalculan cada CTL_BLOCK muestras, porque
+	// exp/pow/log por muestra eran la mayor parte del consumo de CPU.
+	int ctlCount = 0;
+	float aSize = 0.f, aPar = 0.f, hpBase = 0.f, lpBase = 0.f, sharpA = 0.f;
+	float sizeTarget[2] = {0.1f, 0.1f};
+	float lpA[2] = {1.f, 1.f}, hpA[2] = {0.f, 0.f};
+	float gLine[2][NL] = {};
+	float gSuper = 1.f, cs = 1.f, sn = 0.f, soften = 1.f, sharp = 0.f;
 
 	// Ratios de las líneas: reverb (no armónicos) y eco (múltiplos exactos).
 	const float revRatio[NL] = {0.613f, 0.751f, 0.883f, 1.000f};
@@ -126,6 +137,14 @@ struct Plexus {
 
 	void setSampleRate(float s) {
 		sr = s;
+		aSize = 1.f - std::exp(-1.f / (0.08f * sr));
+		aPar = 1.f - std::exp(-1.f / (0.01f * sr));
+		hpBase = onePoleCoef(15.f, sr);
+		lpBase = onePoleCoef(16000.f, sr);
+		sharpA = onePoleCoef(3000.f, sr);
+		lfoRotC = std::cos(2.f * PI * 0.37f / sr);
+		lfoRotS = std::sin(2.f * PI * 0.37f / sr);
+		ctlCount = 0;
 		int len = (int) (MAX_DELAY * sr) + 8;
 		for (int c = 0; c < 2; c++) {
 			for (int i = 0; i < NL; i++) {
@@ -149,6 +168,7 @@ struct Plexus {
 			for (int i = 0; i < 4; i++) inAp[c][i].clear();
 			outSoft[c] = outSharp[c] = OnePole();
 		}
+		ctlCount = 0;
 	}
 
 	static float sizeSeconds(float s) {
@@ -162,63 +182,99 @@ struct Plexus {
 		return 1.f - smoothstep((p - start[i]) / 0.15f);
 	}
 
-	// Entrada y salida en "unidades de red" (aprox. ±1 = ±5 V).
-	void process(const float in[2], float out[2], const Params& P) {
-		// --- suavizado de parámetros (SIZE lento para que suene a cinta)
-		float aSize = 1.f - std::exp(-1.f / (0.08f * sr));
-		float aPar = 1.f - std::exp(-1.f / (0.01f * sr));
-		for (int c = 0; c < 2; c++) {
-			sizeSm[c] += aSize * (sizeSeconds(P.ch[c].size) - sizeSm[c]);
-			plexSm[c] += aPar * (clamp01(P.ch[c].plexus) - plexSm[c]);
-			colorSm[c] += aPar * (clamp01(P.ch[c].color) - colorSm[c]);
-		}
+	static float lineRatio(int i, float pe, const float* rev, const float* echo) {
+		return lerp(rev[i], echo[i], pe);
+	}
+	static float echoAmount(float p) { return smoothstep(p * 1.25f - 0.1f); }   // 0 = reverb, 1 = eco
 
-		// LFO lento para evitar resonancias metálicas en modo reverb
-		lfoPhase += 0.37f / sr;
-		if (lfoPhase >= 1.f) lfoPhase -= 1.f;
+	// Recalcula los coeficientes caros (filtros, ganancias de realimentación,
+	// couple, salida) a partir de los parámetros suavizados actuales.
+	void updateControl(const Params& P) {
+		for (int c = 0; c < 2; c++)
+			sizeTarget[c] = sizeSeconds(P.ch[c].size);
 
 		const float decay = clamp01(P.decay);
 		const float diff = clamp01(P.diffuse);
 		const float theta = clamp01(P.couple) * PI * 0.25f;
-		const float cs = std::cos(theta), sn = std::sin(theta);
+		cs = std::cos(theta); sn = std::sin(theta);
+
+		// --- decay: RT60 en zona reverb, ganancia por repetición en zona eco
+		float gEcho, rt;
+		bool superInf = decay > 0.95f;
+		if (!superInf) {
+			float d = decay / 0.95f;
+			gEcho = 0.985f * std::pow(d, 0.6f);
+			rt = 0.15f * std::pow(150.f, d);   // 0.15 s .. 22 s
+		} else {
+			gEcho = 1.f; rt = 1e9f;
+		}
+		gSuper = superInf ? 1.f + (decay - 0.95f) / 0.05f * 0.06f : 1.f;
+		const float logEcho = std::log(std::max(gEcho, 1e-6f));
+
+		for (int c = 0; c < 2; c++) {
+			// --- color: oscurece (LP) o aclara (HP)
+			const float col = colorSm[c];
+			lpA[c] = lpBase; hpA[c] = hpBase;
+			if (col < COLOR_NEUTRAL) {
+				float t = (COLOR_NEUTRAL - col) / COLOR_NEUTRAL;
+				lpA[c] = onePoleCoef(16000.f * std::pow(450.f / 16000.f, t), sr);
+			} else {
+				float t = (col - COLOR_NEUTRAL) / (1.f - COLOR_NEUTRAL);
+				// aclarar = los graves se apagan antes que los agudos (sin realzar nada,
+				// para que la red nunca gane energía con DECAY por debajo del máximo)
+				hpA[c] = onePoleCoef(15.f * std::pow(55.f, t), sr);    // 15 Hz .. 825 Hz
+			}
+			// --- ganancia de cada línea según su longitud (sin la modulación del LFO)
+			const float pe = echoAmount(plexSm[c]);
+			const float T = sizeSm[c] * sr;
+			for (int i = 0; i < NL; i++) {
+				float len = std::max(T * lineRatio(i, pe, revRatio, echoRatio) - loopAp[c][i].len, 2.f);
+				// -3 * len / (rt * sr) en log10  ->  en log natural
+				float logRev = superInf ? 0.f : std::max(-6.9077553f * len / (rt * sr), -13.815511f);
+				gLine[c][i] = std::exp(lerp(logRev, logEcho, pe));
+			}
+		}
+		// diffuse también suaviza la salida (de 18 kHz a 3 kHz)
+		soften = onePoleCoef(18000.f * std::pow(3000.f / 18000.f, diff), sr);
+		// con DIFFUSE bajo, "afila": realce de agudos fuera de la realimentación
+		sharp = clamp01((0.4f - diff) / 0.4f);
+	}
+
+	// Entrada y salida en "unidades de red" (aprox. ±1 = ±5 V).
+	void process(const float in[2], float out[2], const Params& P) {
+		// --- suavizado de parámetros (SIZE lento para que suene a cinta)
+		for (int c = 0; c < 2; c++) {
+			plexSm[c] += aPar * (clamp01(P.ch[c].plexus) - plexSm[c]);
+			colorSm[c] += aPar * (clamp01(P.ch[c].color) - colorSm[c]);
+		}
+		if (ctlCount-- <= 0) {
+			ctlCount = CTL_BLOCK - 1;
+			updateControl(P);
+		}
+		for (int c = 0; c < 2; c++)
+			sizeSm[c] += aSize * (sizeTarget[c] - sizeSm[c]);
+
+		// LFO lento para evitar resonancias metálicas en modo reverb
+		{
+			float s = lfoS * lfoRotC + lfoC * lfoRotS;
+			float co = lfoC * lfoRotC - lfoS * lfoRotS;
+			float k = 1.5f - 0.5f * (s * s + co * co);   // mantiene la amplitud en 1
+			lfoS = s * k; lfoC = co * k;
+		}
+
+		const float diff = clamp01(P.diffuse);
 
 		float y[2][NL], fb[2][NL], w[2][NL], len[2][NL], peCh[2];
 		for (int c = 0; c < 2; c++) {
 			const float p = plexSm[c];
-			const float pe = smoothstep(p * 1.25f - 0.1f);   // 0 = reverb, 1 = eco
+			const float pe = echoAmount(p);
 			peCh[c] = pe;
 			const float T = sizeSm[c] * sr;
 			const float apG = std::min(0.15f * (1.f - p) + 0.55f * diff, 0.75f);
 
-			// --- color: oscurece (LP) o aclara (HP + realce de agudos)
-			const float col = colorSm[c];
-			float lpA = 1.f, hpA = onePoleCoef(15.f, sr);
-			if (col < COLOR_NEUTRAL) {
-				float t = (COLOR_NEUTRAL - col) / COLOR_NEUTRAL;
-				lpA = onePoleCoef(16000.f * std::pow(450.f / 16000.f, t), sr);
-			} else {
-				float t = (col - COLOR_NEUTRAL) / (1.f - COLOR_NEUTRAL);
-				lpA = onePoleCoef(16000.f, sr);
-				// aclarar = los graves se apagan antes que los agudos (sin realzar nada,
-				// para que la red nunca gane energía con DECAY por debajo del máximo)
-				hpA = onePoleCoef(15.f * std::pow(55.f, t), sr);    // 15 Hz .. 825 Hz
-			}
-
-			// --- decay: RT60 en zona reverb, ganancia por repetición en zona eco
-			float gEcho, rt;
-			bool superInf = decay > 0.95f;
-			if (!superInf) {
-				float d = decay / 0.95f;
-				gEcho = 0.985f * std::pow(d, 0.6f);
-				rt = 0.15f * std::pow(150.f, d);   // 0.15 s .. 22 s
-			} else {
-				gEcho = 1.f; rt = 1e9f;
-			}
-			const float gSuper = superInf ? 1.f + (decay - 0.95f) / 0.05f * 0.06f : 1.f;
-
-			float lfo = std::sin(2.f * PI * (lfoPhase + 0.25f * c));
+			float lfo = c ? lfoC : lfoS;
 			for (int i = 0; i < NL; i++) {
-				float r = lerp(revRatio[i], echoRatio[i], pe);
+				float r = lineRatio(i, pe, revRatio, echoRatio);
 				float mod = (1.f - pe) * 0.0025f * T * (i & 1 ? lfo : -lfo);
 				// se descuenta el retardo del allpass interno para que SIZE sea exacto
 				len[c][i] = std::max(T * r + mod - loopAp[c][i].len, 2.f);
@@ -227,14 +283,12 @@ struct Plexus {
 				float v = line[c][i].read(len[c][i]);
 				v = loopAp[c][i].process(v, apG);
 				// filtros de color
-				v = lpState[c][i].lp(v, lpA);
-				float lowPart = hpState[c][i].lp(v, hpA);
+				v = lpState[c][i].lp(v, lpA[c]);
+				float lowPart = hpState[c][i].lp(v, hpA[c]);
 				v -= lowPart;
 				y[c][i] = v;
 
-				float gRev = superInf ? 1.f : std::pow(10.f, -3.f * len[c][i] / (rt * sr));
-				float g = std::exp(lerp(std::log(std::max(gRev, 1e-6f)), std::log(std::max(gEcho, 1e-6f)), pe));
-				fb[c][i] = g * gSuper * w[c][i];
+				fb[c][i] = gLine[c][i] * gSuper * w[c][i];
 			}
 		}
 
@@ -270,12 +324,8 @@ struct Plexus {
 				o += y[c][i] * lerp(outSign[i], 1.f, peCh[c]) * w[c][i];
 			}
 			o *= inj;
-			// diffuse también suaviza la salida (de 18 kHz a 3 kHz)
-			float soften = onePoleCoef(18000.f * std::pow(3000.f / 18000.f, diff), sr);
 			o = outSoft[c].lp(o, soften);
-			// con DIFFUSE bajo, "afila": realce de agudos fuera de la realimentación
-			float sharp = clamp01((0.4f - diff) / 0.4f);
-			float low = outSharp[c].lp(o, onePoleCoef(3000.f, sr));
+			float low = outSharp[c].lp(o, sharpA);
 			out[c] = o + 0.6f * sharp * (o - low);
 		}
 	}
@@ -283,11 +333,14 @@ struct Plexus {
 
 // Seguidor de envolvente para CV OUT.
 struct Envelope {
-	float env = 0.f;
+	float env = 0.f, lastSr = 0.f, atk = 0.f, rel = 0.f;
 	float process(float x, float sr) {
 		float a = std::fabs(x);
-		float atk = 1.f - std::exp(-1.f / (0.004f * sr));
-		float rel = 1.f - std::exp(-1.f / (0.15f * sr));
+		if (sr != lastSr) {
+			lastSr = sr;
+			atk = 1.f - std::exp(-1.f / (0.004f * sr));
+			rel = 1.f - std::exp(-1.f / (0.15f * sr));
+		}
 		env += (a > env ? atk : rel) * (a - env);
 		return env;
 	}

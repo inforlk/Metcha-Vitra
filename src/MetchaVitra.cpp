@@ -64,6 +64,8 @@ struct MetchaVitra : Module {
 	const int skewParam[SK_LEN] = {PLEXUS_PARAM, SIZE_PARAM, COLOR_PARAM};
 
 	dsp::ClockDivider lightDivider, uiDivider;
+	// valores que solo se recalculan cuando cambian (ahorro de CPU)
+	float sendDt = -1.f, aSend = 0.f, lastMix = -1.f, dryG = 1.f, wetG = 0.f;
 
 	MetchaVitra() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
@@ -218,7 +220,10 @@ struct MetchaVitra : Module {
 
 		// --- send gate (rampa de 2 ms para no hacer clics)
 		bool send = inputs[SEND_INPUT].getNormalVoltage(10.f) >= 1.f;
-		float aSend = 1.f - std::exp(-args.sampleTime / 0.002f);
+		if (args.sampleTime != sendDt) {
+			sendDt = args.sampleTime;
+			aSend = 1.f - std::exp(-args.sampleTime / 0.002f);
+		}
 		sendGain += aSend * ((send ? 1.f : 0.f) - sendGain);
 		float toNet[2] = {x[0] * sendGain, x[1] * sendGain};
 
@@ -226,7 +231,11 @@ struct MetchaVitra : Module {
 		net.process(toNet, wet, P);
 
 		// --- mezcla de potencia constante
-		float dryG = std::cos(mix * PI * 0.5f), wetG = std::sin(mix * PI * 0.5f);
+		if (mix != lastMix) {
+			lastMix = mix;
+			dryG = std::cos(mix * PI * 0.5f);
+			wetG = std::sin(mix * PI * 0.5f);
+		}
 		float outL = 5.f * (x[0] * dryG + wet[0] * wetG * WET_GAIN);
 		float outR = 5.f * (x[1] * dryG + wet[1] * wetG * WET_GAIN);
 		outL = 10.f * std::tanh(outL / 10.f);
