@@ -10,7 +10,7 @@
 2. [Instalación](#2-instalación)
 3. [Distribución del panel](#3-distribución-del-panel)
 4. [Entradas, salidas, LEVEL y MIX](#4-entradas-salidas-level-y-mix)
-5. [La red plexus](#5-la-red-plexus)
+5. [La red Plexus](#5-la-red-plexus)
 6. [SKEW](#6-skew)
 7. [SEND y CV OUT](#7-send-y-cv-out)
 8. [Luces](#8-luces)
@@ -27,7 +27,7 @@ Metcha Vitra es un **texturizador espacial estéreo** para VCV Rack 2. Pasa de
 forma continua de una reverb densa a un eco multi-tap y a un eco limpio, sin
 modos ni conmutadores: todo el rango de cada control está siempre disponible.
 
-Dentro hay una **red "plexus"** de líneas de retardo realimentadas (cuatro por
+Dentro hay una **red "Plexus"** de líneas de retardo realimentadas (cuatro por
 lado). Los controles deciden cuántas rutas hay y cuánto se mezclan entre sí
 (PLEXUS), el tiempo entre ellas (SIZE), cuánto dura el sonido dentro (DECAY),
 cómo se suaviza (DIFFUSE), cómo cambia su timbre con el tiempo (COLOR) y
@@ -81,12 +81,12 @@ afecta el SKEW.
 | **OUT L[M]** | Salida izquierda. Si **OUT R** no está conectada, OUT L da la **suma mono** de los dos lados. |
 | **OUT R** | Salida derecha. |
 | **LEVEL** | Ganancia de entrada. La **ganancia unidad está a las 2:30** (75 %). Por encima amplifica hasta +5 dB y satura suavemente, útil para señales flojas o para ensuciar a propósito. Para la mayoría de señales empieza entre las 12:00 y la 1:00. |
-| **MIX** | Mezcla entre la señal seca y la red plexus, con ley de potencia constante. Todo a la izquierda: solo seco. Todo a la derecha: solo efecto. |
+| **MIX** | Mezcla entre la señal seca y la red Plexus, con ley de potencia constante. Todo a la izquierda: solo seco. Todo a la derecha: solo efecto. |
 
 Así puedes trabajar mono → mono, mono → estéreo, estéreo → mono o
 estéreo → estéreo. Las salidas se limitan suavemente a ±10 V.
 
-## 5. La red plexus
+## 5. La red Plexus
 
 ### 5.1 PLEXUS
 
@@ -187,7 +187,7 @@ El skew y el modo se guardan con el patch.
 
 ### SEND
 
-Entrada de gate que decide **si la entrada entra en la red plexus**.
+Entrada de gate que decide **si la entrada entra en la red Plexus**.
 
 - Sin cable está **normalizada a alto**: siempre entra.
 - Gate alto (1 V o más): la entrada entra en la red.

@@ -1,7 +1,7 @@
 # Metcha Vitra: Module for VCV Rack 2
 
 A stereo spatial texturizer that morphs continuously between dense reverb and
-multi-tap echo, with no modes to switch. Inside is a "plexus" of feedback
+multi-tap echo, with no modes to switch. Inside is a "Plexus" of feedback
 delay lines: PLEXUS sets how many paths there are and how entangled they are,
 SIZE sets the time between them, and DECAY, DIFFUSE, COLOR and COUPLE shape
 how the sound lives and changes inside the network. 16 HP, brand *Metcha*.
@@ -84,7 +84,7 @@ Every push to GitHub builds all platforms with GitHub Actions (`.github/workflow
 
 | File | Contents |
 |---|---|
-| `src/VitraDSP.hpp` | DSP core: plexus network, delay lines, filters, envelope follower. No Rack dependencies. |
+| `src/VitraDSP.hpp` | DSP core: Plexus network, delay lines, filters, envelope follower. No Rack dependencies. |
 | `src/MetchaVitra.cpp` | Module: parameters, CV, skew logic, send gate, mix, lights and widgets. |
 | `src/VitraLayout.hpp` | Component positions (generated). |
 | `res/MetchaVitra.svg` | Panel (text drawn as strokes). |

@@ -1,6 +1,6 @@
 // Metcha Vitra: núcleo DSP (sin dependencias de Rack, para poder probarlo aparte).
 //
-// Red "plexus" estéreo de 2 x 4 líneas de retardo realimentadas:
+// Red "Plexus" estéreo de 2 x 4 líneas de retardo realimentadas:
 //  - PLEXUS  pasa de muchas rutas muy enredadas (reverb) a pocas rutas
 //            independientes (eco multi-tap y, al máximo, un único eco).
 //  - SIZE    tiempo entre rutas: tamaño de sala con PLEXUS bajo, tiempo de

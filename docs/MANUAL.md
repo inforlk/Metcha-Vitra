@@ -10,7 +10,7 @@
 2. [Installing](#2-installing)
 3. [Panel layout](#3-panel-layout)
 4. [Inputs, outputs, LEVEL and MIX](#4-inputs-outputs-level-and-mix)
-5. [The plexus network](#5-the-plexus-network)
+5. [The Plexus network](#5-the-plexus-network)
 6. [SKEW](#6-skew)
 7. [SEND and CV OUT](#7-send-and-cv-out)
 8. [Lights](#8-lights)
@@ -28,7 +28,7 @@ continuously from a dense reverb to a multi-tap echo and on to a clean echo,
 with no modes or switches: the full range of every control is always
 available.
 
-Inside is a **"plexus" network** of feedback delay lines (four per side). The
+Inside is a **"Plexus" network** of feedback delay lines (four per side). The
 controls decide how many paths there are and how much they mix with each
 other (PLEXUS), the time between them (SIZE), how long the sound lasts inside
 (DECAY), how soft it gets (DIFFUSE), how its timbre changes over time (COLOR)
@@ -80,12 +80,12 @@ and COLOR are a reminder that these are the three parameters SKEW acts on.
 | **OUT L[M]** | Left output. If **OUT R** is unpatched, OUT L gives the **mono sum** of both sides. |
 | **OUT R** | Right output. |
 | **LEVEL** | Input gain. **Unity gain is at 2:30** (75 %). Beyond it, it boosts up to +5 dB and clips softly, useful for quiet signals or deliberate grit. For most signals start between 12:00 and 1:00. |
-| **MIX** | Blend between the dry signal and the plexus network, equal power. Fully left: dry only. Fully right: effect only. |
+| **MIX** | Blend between the dry signal and the Plexus network, equal power. Fully left: dry only. Fully right: effect only. |
 
 So you can work mono → mono, mono → stereo, stereo → mono or stereo → stereo.
 The outputs are softly limited to ±10 V.
 
-## 5. The plexus network
+## 5. The Plexus network
 
 ### 5.1 PLEXUS
 
@@ -185,7 +185,7 @@ The skew amounts and mode are saved with the patch.
 
 ### SEND
 
-Gate input that decides **whether the input enters the plexus network**.
+Gate input that decides **whether the input enters the Plexus network**.
 
 - Unpatched, it is **normalled high**: the input always goes in.
 - High gate (1 V or more): the input enters the network.
