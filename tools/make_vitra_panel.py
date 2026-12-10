@@ -3,14 +3,19 @@
 (res/components/*.svg) y las posiciones (src/VitraLayout.hpp) desde una sola
 tabla, para que panel y código coincidan siempre.
 
-Las letras se dibujan con trazos propios (sin fuentes), así que no hace falta
-nada más que Python 3.
+Las letras se dibujan con trazos propios (sin fuentes) y se convierten en
+contornos rellenos con shapely (pip install shapely).
 
 Uso:  python3 tools/make_vitra_panel.py              -> panel + componentes + layout
       python3 tools/make_vitra_panel.py --preview F  -> además un SVG de vista previa
                                                          con knobs y jacks dibujados
 """
 import math, os, sys
+
+from shapely import affinity
+from shapely.geometry import LineString, box
+from shapely.geometry.polygon import orient
+from shapely.ops import unary_union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -59,7 +64,7 @@ PAD_D = 10.4
 
 # ------------------------------------------------------------------ letras de trazo
 G = {
- "A": (0.5, [[(0,1),(0.25,0),(0.5,1)], [(0.1,0.62),(0.4,0.62)]]),
+ "A": (0.5, [[(0,1),(0.2,0),(0.3,0),(0.5,1)], [(0.08,0.6),(0.42,0.6)]]),
  "C": (0.48, [[(0.48,0.1),(0.38,0),(0.1,0),(0,0.14),(0,0.86),(0.1,1),(0.38,1),(0.48,0.9)]]),
  "D": (0.48, [[(0,0),(0,1),(0.28,1),(0.48,0.74),(0.48,0.26),(0.28,0),(0,0)]]),
  "E": (0.42, [[(0.42,0),(0,0),(0,1),(0.42,1)], [(0,0.5),(0.32,0.5)]]),
@@ -71,12 +76,12 @@ G = {
  "N": (0.46, [[(0,1),(0,0),(0.46,1),(0.46,0)]]),
  "O": (0.48, [[(0.1,0),(0.38,0),(0.48,0.13),(0.48,0.87),(0.38,1),(0.1,1),(0,0.87),(0,0.13),(0.1,0)]]),
  "P": (0.46, [[(0,1),(0,0),(0.38,0),(0.46,0.1),(0.46,0.4),(0.38,0.5),(0,0.5)]]),
- "R": (0.46, [[(0,1),(0,0),(0.38,0),(0.46,0.1),(0.46,0.4),(0.38,0.5),(0,0.5)], [(0.18,0.5),(0.46,1)]]),
+ "R": (0.46, [[(0,1),(0,0),(0.38,0),(0.46,0.1),(0.46,0.4),(0.38,0.5),(0,0.5)], [(0.22,0.5),(0.46,1)]]),
  "S": (0.46, [[(0.46,0.1),(0.38,0),(0.08,0),(0,0.1),(0,0.38),(0.46,0.62),(0.46,0.9),(0.38,1),(0.08,1),(0,0.9)]]),
  "T": (0.5, [[(0,0),(0.5,0)], [(0.25,0),(0.25,1)]]),
  "U": (0.46, [[(0,0),(0,0.86),(0.1,1),(0.36,1),(0.46,0.86),(0.46,0)]]),
- "V": (0.5, [[(0,0),(0.25,1),(0.5,0)]]),
- "W": (0.62, [[(0,0),(0.15,1),(0.31,0.35),(0.47,1),(0.62,0)]]),
+ "V": (0.5, [[(0,0),(0.2,1),(0.3,1),(0.5,0)]]),
+ "W": (0.62, [[(0,0),(0.12,1),(0.18,1),(0.31,0.35),(0.44,1),(0.5,1),(0.62,0)]]),
  "X": (0.46, [[(0,0),(0.46,1)], [(0.46,0),(0,1)]]),
  "Y": (0.5, [[(0,0),(0.25,0.5),(0.5,0)], [(0.25,0.5),(0.25,1)]]),
  "Z": (0.46, [[(0,0),(0.46,0),(0,1),(0.46,1)]]),
@@ -90,25 +95,46 @@ WF = 0.72
 out = []
 
 def text(s, x, y, size, anchor="middle", rot=0, fill=WHITE, track=0.0, weight=1.0):
-    """Texto con trazos rectos y uniformes. (x, y) = línea base."""
+    """Texto con trazos rectos y uniformes. (x, y) = línea base.
+
+    Cada letra se convierte en contorno relleno y se recorta entre la línea base y
+    la altura de mayúsculas, así todas las letras miden exactamente lo mismo y los
+    extremos de las diagonales quedan planos (horizontales)."""
     h = size * 0.72
+    sw = max(0.28, 0.075 * h) * weight
+    hh = h - sw                       # recorrido de los centros de trazo
     gap = 0.16 * h + track
     total = sum(G[c][0] * h * WF for c in s) + gap * (len(s) - 1)
     cx = {"middle": -total / 2, "start": 0, "end": -total}[anchor]
-    ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
-    d = []
+    geoms = []
     for c in s:
         w, strokes = G[c]
         for st in strokes:
-            pts = []
-            for px, py in st:
-                lx, ly = cx + px * WF * h, (py - 1) * h
-                pts.append((x + lx * ca - ly * sa, y + lx * sa + ly * ca))
-            d.append("M" + " L".join(f"{p:.3f},{q:.3f}" for p, q in pts))
+            pts = [(cx + px * WF * h, -sw / 2 - (1 - py) * hh) for px, py in st]
+            # los extremos de trazos no horizontales que tocan base o techo se
+            # alargan para que el recorte los deje planos
+            for i, j in ((0, 1), (-1, -2)):
+                if st[i][1] in (0, 1) and st[i][1] != st[j][1]:
+                    dx, dy = pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]
+                    L = math.hypot(dx, dy)
+                    pts[i] = (pts[i][0] + dx / L * sw * 3, pts[i][1] + dy / L * sw * 3)
+            geoms.append(LineString(pts).buffer(sw / 2, cap_style="flat",
+                                                join_style="mitre", mitre_limit=10))
         cx += w * WF * h + gap
-    sw = max(0.28, 0.075 * h) * weight
-    out.append(f'<path fill="none" stroke="{fill}" stroke-width="{sw:.3f}" stroke-linecap="square" '
-               f'stroke-linejoin="miter" d="{" ".join(d)}"/>')
+    if not geoms:
+        return
+    g = unary_union(geoms).intersection(box(-1e3, -h, 1e3, 0))
+    g = affinity.translate(affinity.rotate(g, rot, origin=(0, 0)), x, y)
+    polys = list(g.geoms) if hasattr(g, "geoms") else [g]
+    d = []
+    for poly in polys:
+        if poly.geom_type != "Polygon" or poly.is_empty:
+            continue
+        poly = orient(poly, 1.0)
+        for ring in [poly.exterior, *poly.interiors]:
+            c = list(ring.coords)[:-1]
+            d.append("M" + " L".join(f"{p:.3f},{q:.3f}" for p, q in c) + " Z")
+    out.append(f'<path fill="{fill}" fill-rule="evenodd" stroke="none" d="{" ".join(d)}"/>')
 
 def line(pts, w=0.45, col=WHITE):
     d = "M" + " L".join(f"{a:.2f},{b:.2f}" for a, b in pts)
