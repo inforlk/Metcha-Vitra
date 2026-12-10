@@ -232,7 +232,7 @@ Knob + CV is always clamped to the control's range.
 
 ### Example patch
 
-[`patches/Vitra Basic.vcv`](../patches/Vitra%20Basic.vcv) uses only
+[`patches/Vitra Basic.vcv`](https://github.com/inforlk/Metcha-Vitra/raw/main/patches/Vitra%20Basic.vcv) uses only
 Fundamental modules plus Metcha Vitra: SEQ 3 → VCO (saw) → VCF → VCA (short
 ADSR envelope) → Metcha Vitra → Audio, in stereo. Open it with
 **File > Open** and pick your audio device in the AUDIO module.

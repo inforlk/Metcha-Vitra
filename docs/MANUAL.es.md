@@ -235,7 +235,7 @@ El resultado de knob + CV siempre se limita al rango del control.
 
 ### Patch de ejemplo
 
-[`patches/Vitra Basic.vcv`](../patches/Vitra%20Basic.vcv) usa solo módulos
+[`patches/Vitra Basic.vcv`](https://github.com/inforlk/Metcha-Vitra/raw/main/patches/Vitra%20Basic.vcv) usa solo módulos
 Fundamental y Metcha Vitra: SEQ 3 → VCO (sierra) → VCF → VCA (envolvente
 corta de ADSR) → Metcha Vitra → Audio, en estéreo. Ábrelo con
 **File > Open** y elige tu dispositivo de audio en el módulo AUDIO.

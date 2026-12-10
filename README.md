@@ -105,7 +105,7 @@ Every push to GitHub builds all platforms with GitHub Actions (`.github/workflow
 
 ### Example patch
 
-[`patches/Vitra Basic.vcv`](patches/Vitra%20Basic.vcv) (download it and open it with **File > Open**) uses only Fundamental modules plus Metcha Vitra: SEQ 3 → VCO (saw) → VCF → VCA (ADSR pluck) → Metcha Vitra → Audio, in stereo. Pick your own audio device in the AUDIO module.
+[`patches/Vitra Basic.vcv`](https://github.com/inforlk/Metcha-Vitra/raw/main/patches/Vitra%20Basic.vcv) (click to download it, then open it with **File > Open**) uses only Fundamental modules plus Metcha Vitra: SEQ 3 → VCO (saw) → VCF → VCA (ADSR pluck) → Metcha Vitra → Audio, in stereo. Pick your own audio device in the AUDIO module.
 
 ## License
 
