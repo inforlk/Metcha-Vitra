@@ -317,7 +317,7 @@ def main():
             return re.sub(r'^.*?<svg[^>]*>|</svg>\s*$', "", doc, flags=re.S)
         demo_angle = {"MIX_PARAM": 130, "SIZE_ATT_PARAM": 0, "PLEXUS_ATT_PARAM": 0,
                       "DECAY_ATT_PARAM": 0, "COLOR_ATT_PARAM": 0}
-        colors = ["#5ff2e6", "#5ff2e6", "#5ff2e6", "#2a6e6a"]
+        colors = ["#5ff2e6", "#5ff2e6", "#5ff2e6", "#5ff2e6"]
         for name, (kind, x, y) in LAYOUT.items():
             if kind in knobs:
                 fg, bg, D = knobs[kind]
