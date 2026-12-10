@@ -77,6 +77,7 @@ Rendered with Vitra's own DSP (`make demo`): a plucked saw melody for 4 seconds,
    ```
 3. DSP tests without opening Rack: `make test` (echo timing, reverb density, decay, super-infinite stability, no tail growth below max decay, color, couple, and 216 parameter combinations).
 4. Audio examples without Rack: `make demo` writes WAV files of each zone to `demos/`.
+5. CPU benchmark with Rack's compiler flags: `make bench` prints the cost per stereo sample and the share of a 48 kHz sample period.
 
 Every push to GitHub builds all platforms with GitHub Actions (`.github/workflows/build-plugin.yml`); the `.vcvplugin` files are attached to each run as artifacts, and every push to `main` publishes or updates the release `v<plugin.json version>`.
 
@@ -92,6 +93,7 @@ Every push to GitHub builds all platforms with GitHub Actions (`.github/workflow
 | `tools/make_vitra_panel.py` | Generates the panel, the components and `VitraLayout.hpp` from a single table: `python3 tools/make_vitra_panel.py` (`--preview file.svg` also draws knobs and jacks). |
 | `tests/test_vitra.cpp` | DSP tests. |
 | `tests/render_demo.cpp` | Renders the WAV examples (`make demo`). |
+| `tests/bench_vitra.cpp` | CPU benchmark (`make bench`). |
 | `demos/*.wav` | Audio examples. |
 
 ## Patch ideas
