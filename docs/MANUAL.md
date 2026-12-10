@@ -237,6 +237,10 @@ Fundamental modules plus Metcha Vitra: SEQ 3 → VCO (saw) → VCF → VCA (shor
 ADSR envelope) → Metcha Vitra → Audio, in stereo. Open it with
 **File > Open** and pick your audio device in the AUDIO module.
 
+### Audio examples
+
+The [`demos/`](../demos) folder has seven WAV examples rendered with Vitra's DSP (room, dark and bright reverb, multi-tap echo, dub echo, stereo skew and super-infinite). The README lists the settings of each one.
+
 ## 11. Technical reference
 
 | Parameter | Value |

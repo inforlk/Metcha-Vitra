@@ -53,13 +53,13 @@ static void writeWav(const std::string& path, const std::vector<float>& L, const
 int main(int argc, char** argv) {
 	std::string dir = argc > 1 ? argv[1] : "demos";
 	const Preset presets[] = {
-		{"1-reverb-sala",        0.10f, 0.55f, 0.55f, 0.50f, COLOR_NEUTRAL, 0.40f, 0.45f, 0.f, false},
-		{"2-reverb-oscura-larga",0.05f, 0.75f, 0.85f, 0.70f, 0.25f,         0.60f, 0.55f, 0.f, false},
-		{"3-reverb-brillante",   0.15f, 0.60f, 0.80f, 0.40f, 0.90f,         0.50f, 0.50f, 0.f, false},
-		{"4-eco-multitap",       0.80f, 0.68f, 0.55f, 0.00f, COLOR_NEUTRAL, 0.20f, 0.45f, 0.f, false},
-		{"5-eco-simple-dub",     1.00f, 0.80f, 0.80f, 0.15f, 0.40f,         0.00f, 0.45f, 0.f, true},
-		{"6-skew-estereo",       0.45f, 0.65f, 0.65f, 0.30f, COLOR_NEUTRAL, 0.00f, 0.50f, 0.12f, false},
-		{"7-super-infinito",     0.20f, 0.70f, 1.00f, 0.60f, 0.45f,         0.50f, 0.60f, 0.f, true},
+		{"1-room-reverb",        0.10f, 0.55f, 0.55f, 0.50f, COLOR_NEUTRAL, 0.40f, 0.45f, 0.f, false},
+		{"2-dark-long-reverb",0.05f, 0.75f, 0.85f, 0.70f, 0.25f,         0.60f, 0.55f, 0.f, false},
+		{"3-bright-reverb",   0.15f, 0.60f, 0.80f, 0.40f, 0.90f,         0.50f, 0.50f, 0.f, false},
+		{"4-multi-tap-echo",       0.80f, 0.68f, 0.55f, 0.00f, COLOR_NEUTRAL, 0.20f, 0.45f, 0.f, false},
+		{"5-dub-echo",     1.00f, 0.80f, 0.80f, 0.15f, 0.40f,         0.00f, 0.45f, 0.f, true},
+		{"6-stereo-skew",       0.45f, 0.65f, 0.65f, 0.30f, COLOR_NEUTRAL, 0.00f, 0.50f, 0.12f, false},
+		{"7-super-infinite",     0.20f, 0.70f, 1.00f, 0.60f, 0.45f,         0.50f, 0.60f, 0.f, true},
 	};
 	const int n = (int) (SR * 10.f);
 	for (const Preset& p : presets) {
@@ -87,7 +87,7 @@ int main(int argc, char** argv) {
 			if (i < (int) (SR * 4.f)) { dryE += in[0] * in[0]; wetE += wet[0] * wet[0] * WET_GAIN * WET_GAIN; }
 		}
 		float ratio = 10.f * std::log10((float) (wetE / std::max(dryE, 1e-12)));
-		printf("%-24s húmedo vs seco: %+5.1f dB\n", p.name, ratio);
+		printf("%-24s wet vs dry: %+5.1f dB\n", p.name, ratio);
 		writeWav(dir + "/" + p.name + ".wav", L, R);
 	}
 	return 0;

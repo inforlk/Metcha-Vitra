@@ -240,6 +240,10 @@ Fundamental y Metcha Vitra: SEQ 3 → VCO (sierra) → VCF → VCA (envolvente
 corta de ADSR) → Metcha Vitra → Audio, en estéreo. Ábrelo con
 **File > Open** y elige tu dispositivo de audio en el módulo AUDIO.
 
+### Ejemplos de audio
+
+La carpeta [`demos/`](../demos) tiene siete ejemplos WAV generados con el DSP de Vitra (reverb de sala, oscura y brillante, eco multi-tap, eco dub, skew estéreo y super-infinito). El README indica los ajustes de cada uno.
+
 ## 11. Referencia técnica
 
 | Parámetro | Valor |

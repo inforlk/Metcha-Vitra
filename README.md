@@ -9,7 +9,7 @@ Name, panel and code are original.
 
 ![Panel](res/preview.png)
 
-📖 **Full manual:** [English](docs/MANUAL.md) · [Español](docs/MANUAL.es.md)
+📖 **Full manual:** [English](docs/MANUAL.md) · [Español](docs/MANUAL.es.md) · 🔊 [Audio examples](#audio-examples)
 
 ## Controls
 
@@ -41,6 +41,20 @@ Name, panel and code are original.
 | SEND | Gate input, normalled high. Low: the input stops entering the network (the tail keeps sounding). It does not change the dry signal. |
 | CV OUT | Envelope follower of the outputs, 0 to 10 V. The red light shows it. |
 | Size window | Four bars: how many are lit and their color (cyan → green → amber → red) show SIZE; brightness follows the output activity. |
+
+## Audio examples
+
+Rendered with Vitra's own DSP (`make demo`): a plucked saw melody for 4 seconds, then the tail. 10 s each, 48 kHz stereo WAV. These are recordings of this plugin, not of any hardware.
+
+| File | Settings |
+|---|---|
+| [1-room-reverb.wav](demos/1-room-reverb.wav) | Plexus 10 %, Size 55 %, Decay 55 %, Diffuse 50 %, Color 1:00, Couple 40 % |
+| [2-dark-long-reverb.wav](demos/2-dark-long-reverb.wav) | Plexus 5 %, Size 75 %, Decay 85 %, Diffuse 70 %, Color 25 % (dark), Couple 60 % |
+| [3-bright-reverb.wav](demos/3-bright-reverb.wav) | Plexus 15 %, Size 60 %, Decay 80 %, Diffuse 40 %, Color 90 % (bright), Couple 50 % |
+| [4-multi-tap-echo.wav](demos/4-multi-tap-echo.wav) | Plexus 80 %, Size 68 %, Decay 55 %, Diffuse 0 %, Color 1:00, Couple 20 % |
+| [5-dub-echo.wav](demos/5-dub-echo.wav) | Plexus 100 % (single echo), Size 80 %, Decay 80 %, Color 40 %, Couple 0 %; SEND closes at 2 s |
+| [6-stereo-skew.wav](demos/6-stereo-skew.wav) | Plexus 45 %, Size 65 % with inverse Skew ±12 % on Size, Decay 65 %, Couple 0 % |
+| [7-super-infinite.wav](demos/7-super-infinite.wav) | Plexus 20 %, Size 70 %, Decay 100 % (super-infinite), Diffuse 60 %; SEND closes at 2 s and the texture holds |
 
 ## Installing
 
@@ -77,7 +91,8 @@ Every push to GitHub builds all platforms with GitHub Actions (`.github/workflow
 | `res/components/*.svg` | White knobs and the SKEW pad. |
 | `tools/make_vitra_panel.py` | Generates the panel, the components and `VitraLayout.hpp` from a single table: `python3 tools/make_vitra_panel.py` (`--preview file.svg` also draws knobs and jacks). |
 | `tests/test_vitra.cpp` | DSP tests. |
-| `tests/render_demo.cpp` | Renders WAV examples (`make demo`). |
+| `tests/render_demo.cpp` | Renders the WAV examples (`make demo`). |
+| `demos/*.wav` | Audio examples. |
 
 ## Patch ideas
 
