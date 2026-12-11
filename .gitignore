@@ -6,3 +6,4 @@ dep/
 *.dylib
 tests/test_vitra
 tests/render_demo
+tests/bench_vitra
