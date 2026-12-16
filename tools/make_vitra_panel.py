@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 W, H = 81.28, 128.5            # 16 HP
-WHITE, BG, DIM = "#f4f1ea", "#081121", "#8a8278"
+WHITE, BG, DIM = "#f4f1ea", "#1d1f23", "#8a8278"
 
 # ------------------------------------------------------------------ layout (mm)
 # name: (kind, x, y)   kind: knobL / knobM / knobS / in / inBox / inRing / out / pad / bar / led
